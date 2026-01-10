@@ -4,6 +4,7 @@ const cors = require("cors");
 
 const app = express();
 
+// ✅ CORS (this alone is enough)
 app.use(
   cors({
     origin: [
@@ -16,12 +17,16 @@ app.use(
   })
 );
 
-app.options("*", cors());
-
 app.use(express.json());
 
 // routes
 app.use("/api/contact", require("./routes/contactRoutes"));
 
+app.get("/", (req, res) => {
+  res.send("Contact backend is running 🚀");
+});
+
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on ${PORT}`));
+app.listen(PORT, () => {
+  console.log(`🚀 Server running on port ${PORT}`);
+});
