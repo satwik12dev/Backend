@@ -8,23 +8,34 @@ router.post("/", async (req, res) => {
     const { name, email, message } = req.body;
 
     if (!name || !email || !message) {
-      return res.status(400).json({ message: "All fields are required" });
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
     }
 
-    // Save to DB
+    // ✅ Save to DB (MAIN SUCCESS)
     const newContact = new Contact({ name, email, message });
     await newContact.save();
 
-    // Send email alert
-    await sendEmail({ name, email, message });
+    // ⚠️ Send email (NON-BLOCKING)
+    sendEmail({ name, email, message })
+      .then(() => {
+        console.log("Email sent successfully");
+      })
+      .catch((err) => {
+        console.error("Email error:", err.message);
+      });
 
-    res.status(201).json({
+    // ✅ ALWAYS return success if DB save worked
+    return res.status(201).json({
       success: true,
-      message: "",
+      message: "Message sent successfully",
     });
+
   } catch (error) {
-    console.error("Contact error:", error);
-    res.status(500).json({
+    console.error("Contact route error:", error);
+    return res.status(500).json({
       success: false,
       message: "Server error",
     });
