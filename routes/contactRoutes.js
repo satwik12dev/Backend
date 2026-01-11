@@ -20,7 +20,7 @@ router.post("/", async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: "Message sent successfully",
+      message: "",
     });
   } catch (error) {
     console.error("Contact error:", error);

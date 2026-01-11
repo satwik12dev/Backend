@@ -11,35 +11,61 @@ const sendEmail = async ({ name, email, message }) => {
     },
   });
 
-  const mailOptions = {
+  const adminMailOptions = {
     from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
-    to: process.env.EMAIL_USER,              // you receive mail
-    replyTo: email,                          // reply goes to user
+    to: process.env.EMAIL_USER,      // you receive mail
+    replyTo: email,                  // reply goes to user
     subject: "📩 New Portfolio Contact Message",
+    html: `
+      <div style="font-family:Arial;">
+        <h2>New Contact Query</h2>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Email:</strong> ${email}</p>
+        <p><strong>Message:</strong></p>
+        <p>${message}</p>
+        <hr />
+        <small>Received on ${new Date().toLocaleString()}</small>
+      </div>
+    `,
+  };
+
+const userMailOptions = {
+    from: `"Satwik | Portfolio" <${process.env.EMAIL_USER}>`,
+    to: email,                       // user receives this
+    subject: "✅ We received your message",
     html: `
       <div style="max-width:600px;margin:auto;font-family:Arial,sans-serif;
                   background:#f9f9f9;padding:20px;border-radius:8px;">
         
-        <h2 style="text-align:center;color:#333;">
-          📬 New Contact Form Submission
-        </h2>
+        <h2 style="color:#333;">Hi ${name}, 👋</h2>
 
-        <div style="background:#ffffff;padding:20px;border-radius:6px;
-                    box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+        <p>
+          Thank you for reaching out!  
+          We have successfully received your message.
+        </p>
 
-          <p>there is an query updated in your database please check</p>
+        <p>
+          📌 Our team will review your query and get back to you shortly.
+        </p>
 
-          <hr style="margin:15px 0;" />
-        </div>
+        <p style="margin-top:20px;">
+          Best regards,<br />
+          <strong>Satwik</strong><br />
+          Portfolio Team
+        </p>
 
-        <p style="font-size:12px;color:#888;text-align:center;margin-top:15px;">
-          Received on ${new Date().toLocaleString()}
+        <hr style="margin:20px 0;" />
+
+        <p style="font-size:12px;color:#888;">
+          This is an automated response. Please do not reply to this email.
         </p>
       </div>
     `,
   };
 
-  await transporter.sendMail(mailOptions);
+  // Send both emails
+  await transporter.sendMail(adminMailOptions);
+  await transporter.sendMail(userMailOptions);
 };
 
 module.exports = sendEmail;
