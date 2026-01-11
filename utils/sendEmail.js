@@ -1,20 +1,24 @@
 const nodemailer = require("nodemailer");
 
-const sendEmail = async ({ name, email, message }) => {
-  const transporter = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS,
-    },
-  });
+// ✅ Brevo SMTP transporter (RECOMMENDED)
+const transporter = nodemailer.createTransport({
+  host: "smtp-relay.brevo.com",
+  port: 587,
+  secure: false, // MUST be false for port 587
+  auth: {
+    user: process.env.EMAIL_USER, // your Brevo login email
+    pass: process.env.EMAIL_PASS, // Brevo SMTP KEY (NOT password)
+  },
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 10000,
+});
 
+const sendEmail = async ({ name, email, message }) => {
   const adminMailOptions = {
     from: `"Portfolio Contact" <${process.env.EMAIL_USER}>`,
-    to: process.env.EMAIL_USER,      // you receive mail
-    replyTo: email,                  // reply goes to user
+    to: process.env.EMAIL_USER, // you receive mail
+    replyTo: email,
     subject: "📩 New Portfolio Contact Message",
     html: `
       <div style="font-family:Arial;">
@@ -29,41 +33,29 @@ const sendEmail = async ({ name, email, message }) => {
     `,
   };
 
-const userMailOptions = {
+  const userMailOptions = {
     from: `"Satwik | Portfolio" <${process.env.EMAIL_USER}>`,
-    to: email,                       // user receives this
+    to: email,
     subject: "✅ We received your message",
     html: `
       <div style="max-width:600px;margin:auto;font-family:Arial,sans-serif;
                   background:#f9f9f9;padding:20px;border-radius:8px;">
-        
-        <h2 style="color:#333;">Hi ${name}, 👋</h2>
-
-        <p>
-          Thank you for reaching out!  
-          We have successfully received your message.
-        </p>
-
-        <p>
-          📌 Our team will review your query and get back to you shortly.
-        </p>
-
+        <h2>Hi ${name}, 👋</h2>
+        <p>Thank you for reaching out! We have received your message.</p>
+        <p>I will get back to you shortly.</p>
         <p style="margin-top:20px;">
           Best regards,<br />
-          <strong>Satwik</strong><br />
-          Portfolio Team
+          <strong>Satwik</strong>
         </p>
-
-        <hr style="margin:20px 0;" />
-
+        <hr />
         <p style="font-size:12px;color:#888;">
-          This is an automated response. Please do not reply to this email.
+          This is an automated response. Please do not reply.
         </p>
       </div>
     `,
   };
 
-  // Send both emails
+  // ✅ Send both emails
   await transporter.sendMail(adminMailOptions);
   await transporter.sendMail(userMailOptions);
 };
